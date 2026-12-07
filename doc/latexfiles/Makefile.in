@@ -65,15 +65,20 @@ $(DESTDIR)${PS_INSTDIR}/%: $(DESTDIR)${PS_INSTDIR}
 #     job already made the symlink, it is replaced in place rather than nested
 #     inside it (the old `ln -s DIR symlink-to-dir` bug that wrote a stray
 #     doc/psfigures/psfigures into the source tree).
+# NOTE: no TEXINPUTS override here.  None of the regenerated documents \input a
+# sibling file, and "TEXINPUTS=$(srcdir):" is actively harmful when ${LATEX} is a
+# native (non-Cygwin) binary such as TinyTeX's: kpathsea then splits TEXINPUTS on
+# ';' instead of ':', so the value becomes one bogus path element and the default
+# search path is dropped -- even article.cls stops being found.
 ${PS_GENDIR}/%.ps: %.tex
 	@mkdir -p ${PS_GENDIR}
 	@test -d ../psfigures || ln -sfn ${MAGICSRC}/doc/psfigures ../psfigures
 	@echo "Converting $*.tex -> $*.dvi"
-	@TEXINPUTS=$(srcdir): ${LATEX} $(srcdir)/$*.tex  < /dev/null > /dev/null
+	@${LATEX} $(srcdir)/$*.tex  < /dev/null > /dev/null
 	@if grep 'LaTeX Warn' $*.log; \
 	then \
 		echo "Detected warnings, doing second pass for $*...";\
-		TEXINPUTS=$(srcdir): ${LATEX} $(srcdir)/$*.tex < /dev/null > /dev/null; \
+		${LATEX} $(srcdir)/$*.tex < /dev/null > /dev/null; \
 		(grep 'LaTeX Warn' $*.log || (echo > /dev/null)); \
 		echo; \
 	fi

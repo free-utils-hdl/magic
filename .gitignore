@@ -77,6 +77,9 @@ doc/latexfiles/Makefile
 *.o
 *.a
 *.so
+# Windows POSIX layers (Cygwin / MSYS2): the same products carry these suffixes
+*.exe
+*.dll
 # Per-file dependency fragments (in-tree they land in each source module dir;
 # out-of-tree they are under the build dir).  Replaces the old */Depend files.
 .deps/

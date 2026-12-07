@@ -35,10 +35,11 @@ static char rcsid[] __attribute__ ((unused)) = "$Header: /usr/cvsroot/magic-8.0/
 
 /* Library imports: */
 
-#ifdef CYGWIN
-extern char *sbrk();
-extern int end;
-#else
+#ifndef CYGWIN
+/* sbrk() is declared by <unistd.h> (included above) on all modern systems.
+ * Under Cygwin it returns void *, so the old "char *sbrk()" declaration
+ * conflicts and is unnecessary: the RS_MEM path below is compiled out.
+ */
 int end;
 #endif
 
