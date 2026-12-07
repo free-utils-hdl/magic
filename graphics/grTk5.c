@@ -173,6 +173,12 @@ GrTkSetCursor(cursorNum)
     }
     grCurrent.cursor = grCursors[cursorNum];
 
+    /* NULL when Tk could not build a cursor from the glyph data (always the
+     * case on macOS/Aqua, where TkCreateCursorFromData() is a stub).  Keep the
+     * window's default cursor rather than handing NULL to Tk_DefineCursor. */
+    if (grCurrent.cursor == (Tk_Cursor) NULL)
+	return;
+
     HashStartSearch(&hs);
     while ((entry = HashNext(&grTkWindowTable,&hs)))
     {

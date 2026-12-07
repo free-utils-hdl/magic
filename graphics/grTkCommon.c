@@ -48,6 +48,14 @@ int grXscrn;
 Tk_Cursor grCursors[MAX_CURSORS];
 Tk_Font grTkFonts[4];
 
+/* Number of valid entries in grCursors[].  Tracked explicitly because Tk cannot
+ * always build a cursor from glyph data: on macOS/Aqua TkCreateCursorFromData()
+ * is a stub that always returns NULL (see tkMacOSXCursor.c), so most or all of
+ * the slots stay NULL there.  Freeing is driven by this counter, never by the
+ * glyph count, since GrFreeGlyphs() also runs for non-cursor glyph sets.
+ */
+static int grNumCursors = 0;
+
 /* Used by Tk interface.  Defined for both Tk and TOGL, but 	*/
 /* unused by the TOGL interface.				*/
 
@@ -144,8 +152,22 @@ grTkFreeCursors(glyphs)
     GrGlyphs *glyphs;
 {
     int i;
-    for (i = 0; i < glyphs->gr_num; i++)
-	Tk_FreeCursor(grXdpy, grCursors[i]);
+
+    /* Only free the cursors that grTkDefineCursor() actually created.  Tk 9's
+     * Tk_FreeCursor() panics ("Tk_FreeCursor received unknown cursor argument",
+     * or "called before Tk_GetCursor") on a cursor that is not in the display's
+     * cursor table, which is what a NULL slot -- a glyph Tk could not turn into
+     * a cursor -- or an entry from an unrelated glyph set would be.
+     */
+    for (i = 0; i < grNumCursors; i++)
+    {
+	if (grCursors[i] != (Tk_Cursor) NULL)
+	{
+	    Tk_FreeCursor(grXdpy, grCursors[i]);
+	    grCursors[i] = (Tk_Cursor) NULL;
+	}
+    }
+    grNumCursors = 0;
 }
 
 /*
@@ -178,6 +200,7 @@ grTkDefineCursor(glyphs)
     int red, green, blue;
     Tk_Window tkwin;
     bool fg_needs_free;
+    int defined = 0;
 
     if (glyphs->gr_num <= 0) return;
 
@@ -203,10 +226,12 @@ grTkDefineCursor(glyphs)
 	int x, y;
 	CursorCache *glyphcache;
 
+	grCursors[glyphnum] = (Tk_Cursor) NULL;
+
 	g = glyphs->gr_glyph[glyphnum];
 	if ((g->gr_xsize != 16) || (g->gr_ysize != 16)) {
 	    TxError("Tk/OpenGL Cursors must be 16 X 16 pixels.\n");
-	    return;
+	    break;	/* keep a single exit so the clip/lock is restored */
 	}
 
 #ifdef SUPPORT_DIRECT_MALLOC
@@ -286,8 +311,21 @@ grTkDefineCursor(glyphs)
 			16, 16, g->gr_origin.p_x, (15 - g->gr_origin.p_y),
 			Tk_GetUid(fgname), Tk_GetUid(bgname));
 
+	/* Tk returns NULL (with an error left in the interp) when the platform
+	 * cannot build a cursor from bitmaps -- on macOS/Aqua it always does, as
+	 * TkCreateCursorFromData() is a stub there.  Leave the slot NULL and drop
+	 * the error: GrTkSetCursor() then keeps the window's default cursor, and
+	 * grTkFreeCursors() skips the slot instead of passing NULL to Tk (which
+	 * Tk 9 turns into a Tcl_Panic).
+	 */
+	if (grCursors[glyphnum] == (Tk_Cursor) NULL)
+	    Tcl_ResetResult(magicinterp);
+	else
+	    defined = glyphnum + 1;
+
 	if (fg_needs_free) freeMagic(fgname);
     }
+    grNumCursors = defined;
 
     /* Restore clipping */
     grCurClip = oldClip;

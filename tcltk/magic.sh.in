@@ -23,6 +23,21 @@ if [ -z "$MAGIC_WISH" ]; then
    export MAGIC_WISH
 fi
 
+# Let Tcl find the Tk that belongs to $MAGIC_WISH before anything else.  The
+# console flavour starts tkcon, which runs magic in a slave interpreter and
+# evaluates "package require Tk" there; without this, that lookup goes through
+# tcl_pkgPath and can pick up a *different* Tk.  On macOS that is Homebrew's
+# Aqua build, whose dummy Display makes the first Xlib call from magic's Tk
+# driver crash.  $MAGIC_WISH is <prefix>/bin/wishX.Y, so Tk's library directory
+# is <prefix>/lib.  A TCLLIBPATH set by the user wins.
+if [ -z "$TCLLIBPATH" ]; then
+   tk_lib=$(cd "$(dirname "$MAGIC_WISH")/../lib" 2>/dev/null && pwd)
+   if [ -n "$tk_lib" ]; then
+      TCLLIBPATH=$tk_lib
+      export TCLLIBPATH
+   fi
+fi
+
 # Hacks for Cygwin
 if [ "`uname | cut -d_ -f1`" = "CYGWIN" ]; then
    export PATH="$PATH:TCLLIB_DIR"
