@@ -112,6 +112,17 @@ $(DESTDIR)${INSTALL_SYSDIR}/magicps.pro: magicps.pro
 	${RM} $(DESTDIR)${INSTALL_SYSDIR}/magicps.pro
 	${CP} $< $(DESTDIR)${INSTALL_SYSDIR}/magicps.pro
 
+# Inverse of "install" + "install-tcl" above: the standalone binary (or the Tcl
+# shared object), the startup files in the system dir, and the toolbar bitmaps.
+uninstall:
+	@echo --- removing magic runtime files from $(DESTDIR)${INSTALL_LIBDIR}/magic
+	${RM} $(DESTDIR)${INSTALL_BINDIR}/${MODULE}${EXEEXT} \
+	      $(DESTDIR)${INSTALL_TCLDIR}/tclmagic${SHDLIB_EXT} \
+	      $(DESTDIR)${INSTALL_SYSDIR}/.magicrc \
+	      $(DESTDIR)${INSTALL_SYSDIR}/.initrc \
+	      $(DESTDIR)${INSTALL_SYSDIR}/magicps.pro \
+	      ${DEST_XBM}
+
 include ${MAGICSRC}/rules.mak
 
 ifeq (${MAKE_WASM},1)

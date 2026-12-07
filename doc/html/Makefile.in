@@ -17,5 +17,12 @@ install: $(DESTDIR)${HTML_INSTDIR}
 $(DESTDIR)${HTML_INSTDIR}:
 	${SCRIPTS}/mkdirs $(DESTDIR)${HTML_INSTDIR}
 
+# Inverse of "install": the HTML tree is shipped wholesale (tar of $(srcdir)), so
+# the inverse removes the whole installed tree.  ${HTML_INSTDIR} belongs to magic
+# alone -- nothing else is ever written there.
+uninstall:
+	@echo --- removing HTML documentation from $(DESTDIR)${HTML_INSTDIR}
+	${RM} -r $(DESTDIR)${HTML_INSTDIR}
+
 clean:
 

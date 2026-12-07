@@ -39,6 +39,12 @@ all: $(GEN_GENPS)
 
 install: $(DESTDIR)${PS_INSTDIR} ${INST_GENPS}
 
+# Inverse of "install": remove the PostScript files that were copied in (whether
+# they came from the build tree or from the pre-built source copy).
+uninstall:
+	@echo --- removing PostScript documentation from $(DESTDIR)${PS_INSTDIR}
+	${RM} ${INST_GENPS}
+
 $(DESTDIR)${PS_INSTDIR}: make-doc-dir
 
 make-doc-dir:

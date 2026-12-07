@@ -29,3 +29,8 @@ install:
 	for i in ${GLYPHS} ${FONTS}; do \
 		(cd $(DESTDIR)${INSTALL_SYSDIR} && ${RM} $$i); \
 		${CP} $(srcdir)/$$i $(DESTDIR)${INSTALL_SYSDIR}; done
+
+# Inverse of "install" / "install-tcl": the display glyphs and raster fonts.
+uninstall:
+	@echo --- removing display glyphs and fonts from $(DESTDIR)${INSTALL_SYSDIR}
+	${RM} $(addprefix $(DESTDIR)${INSTALL_SYSDIR}/,${GLYPHS} ${FONTS})

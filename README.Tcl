@@ -67,6 +67,15 @@ read these instructions first.
    command-line commands.  They are available as separate packages to Tcl
    and are loaded automatically by the startup Tcl script.
 
+   "make uninstall" is the exact inverse: it removes the executables and
+   scripts in ${prefix}/bin, the Tcl, system, technology and documentation
+   files under ${prefix}/lib/magic, and the manual pages under
+   ${prefix}/share/man, but only the files that "make install" (or
+   "make install-magic") from this build tree copied there -- an install
+   made from another source tree is left alone.  Directories are removed
+   only when they end up empty.  As with "make install", a staging root can
+   be given with "make uninstall DESTDIR=DIR".
+
 5) Any other ".tcl" files (packages) for magic go in $CAD_ROOT/magic/tcl/.
    Magic's Tcl startup appends this directory to Tcl's search directory for
    Tcl/Tk executables.

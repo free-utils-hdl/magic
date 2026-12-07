@@ -64,4 +64,11 @@ fonts: ${OUTLINE_FONTS}
 	${RM} $(DESTDIR)${INSTALL_SYSDIR}/$$i; \
 	${CP} $(srcdir)/$$i $(DESTDIR)${INSTALL_SYSDIR}; done
 
+# Inverse of "install" / "install-tcl": the glyph and outline-font files in the
+# system dir, plus the X11 helper program when this build has one.
+uninstall:
+	@echo --- removing glyphs and outline fonts from $(DESTDIR)${INSTALL_SYSDIR}
+	${RM} $(addprefix $(DESTDIR)${INSTALL_SYSDIR}/,${GLYPHS} ${OUTLINE_FONTS}) \
+	      $(addprefix $(DESTDIR)${INSTALL_BINDIR}/,${GR_HELPER_PROG})
+
 include ${MAGICSRC}/rules.mak

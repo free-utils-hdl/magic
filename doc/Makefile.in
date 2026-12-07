@@ -29,6 +29,12 @@ install:
 	for dir in ${DOC_SUBDIRS}; do \
 		${MAKE} -C $$dir install; done
 
+# Inverse of "install" (both flavours install the same documentation).
+uninstall:
+	@echo --- removing documentation
+	for dir in ${DOC_SUBDIRS}; do \
+		${MAKE} -C $$dir uninstall || exit 1; done
+
 print_only:  force
 	lpr -h ${PSDIR}/copyright.ps
 	lpr -h ${PSDIR}/tofc.ps

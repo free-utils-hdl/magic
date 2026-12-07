@@ -203,6 +203,40 @@ $(INSTALLTCL_TARGETS): install-tcl@%: install-tcl-dirs
 
 install-tcl-real: $(INSTALLTCL_TARGETS)
 
+# ---------------------------------------------------------------------------
+# uninstall: the exact inverse of "make install" / "make install-tcl".  Every
+# subdir has an "uninstall" goal removing just the files its own install rule
+# copied, so this level is the same declarative fan-out as the install phases.
+# Only paths below $(DESTDIR)${INSTALL_*} are touched -- build products in the
+# tree stay "make clean"'s business.
+# ---------------------------------------------------------------------------
+UNINSTALL_TARGETS := $(addprefix uninstall@,$(sort ${INSTALL_CAD_DIRS} ${PROGRAMS}))
+.PHONY: $(UNINSTALL_TARGETS)
+$(UNINSTALL_TARGETS): uninstall@%:
+	@test -d $* || exit 0; $(call submake,$*,uninstall)
+
+# Directories "make install" created, deepest first: rmdir only succeeds on an
+# empty directory, so anything the user added (or another package put there) is
+# left untouched and the rmdir quietly does nothing.
+UNINSTALL_DIRS = \
+	$(DESTDIR)${INSTALL_TCLDIR}/bitmaps \
+	$(DESTDIR)${INSTALL_TCLDIR} \
+	$(DESTDIR)${INSTALL_SCMDIR} \
+	$(DESTDIR)${INSTALL_SYSDIR} \
+	$(DESTDIR)${INSTALL_MANDIR}/man1 \
+	$(DESTDIR)${INSTALL_MANDIR}/man5 \
+	$(DESTDIR)${INSTALL_MANDIR} \
+	$(DESTDIR)${INSTALL_LIBDIR}/magic/doc/html \
+	$(DESTDIR)${INSTALL_LIBDIR}/magic/doc \
+	$(DESTDIR)${INSTALL_LIBDIR}/magic/tutorial \
+	$(DESTDIR)${INSTALL_LIBDIR}/magic \
+	$(DESTDIR)${INSTALL_LIBDIR}
+
+.PHONY: uninstall
+uninstall: $(UNINSTALL_TARGETS)
+	@echo --- removing installed magic directories
+	@for d in $(UNINSTALL_DIRS); do ${RMDIR} "$$d" 2>/dev/null; done; true
+
 # clean@<dir>: clean one subdir if it exists.  Must not create dirs (skip absent
 # ones) and must not fail the build (|| true).
 CLEAN_TARGETS := $(addprefix clean@,$(sort ${SUBDIRS_FILTERED} ${TECHS} ${BUNDLED_MODULES}))

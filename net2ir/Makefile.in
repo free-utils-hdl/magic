@@ -24,4 +24,8 @@ install: $(DESTDIR)${INSTALL_BINDIR}/${MODULE}${EXEEXT}
 install-tcl:
 	echo "Nothing to do here"
 
+uninstall:
+	@echo --- removing ${MODULE} from $(DESTDIR)${INSTALL_BINDIR}
+	${RM} $(DESTDIR)${INSTALL_BINDIR}/${MODULE}${EXEEXT}
+
 include ${MAGICSRC}/rules.mak

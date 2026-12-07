@@ -66,6 +66,22 @@ install-tcl: magicexec magicdnull ${BIN_FILES} ${TCL_FILES}
 		${CP} $$f $(DESTDIR)${INSTALL_TCLDIR}; done
 	(cd $(DESTDIR)${INSTALL_TCLDIR}; chmod 0755 tkcon.tcl tkshell.tcl)
 
+# Inverse of "install-tcl": the two launchers in the Tcl dir, the Tcl scripts,
+# and the "/bin/magic", "/bin/ext2spice", "/bin/ext2sim" wrappers (installed from
+# the .sh templates, so both names are removed).
+uninstall:
+	@echo --- removing Tcl/Tk launchers and scripts from $(DESTDIR)${INSTALL_TCLDIR}
+	${RM} $(DESTDIR)${INSTALL_BINDIR}/magic \
+	      $(DESTDIR)${INSTALL_BINDIR}/magic.sh \
+	      $(DESTDIR)${INSTALL_BINDIR}/ext2spice \
+	      $(DESTDIR)${INSTALL_BINDIR}/ext2spice.sh \
+	      $(DESTDIR)${INSTALL_BINDIR}/ext2sim \
+	      $(DESTDIR)${INSTALL_BINDIR}/ext2sim.sh \
+	      $(DESTDIR)${INSTALL_TCLDIR}/magicexec \
+	      $(DESTDIR)${INSTALL_TCLDIR}/magicdnull
+	@test -d $(DESTDIR)${INSTALL_TCLDIR} || exit 0; \
+	    (cd $(DESTDIR)${INSTALL_TCLDIR} && ${RM} ${TCL_FILES})
+
 magicexec: magicexec.c ${MAGICDIR}/defs.mak
 	${CC} ${CFLAGS} ${CPPFLAGS} ${DFLAGS_NOSTUB} ${LDFLAGS} $< \
 		-o magicexec ${LD_RUN_PATH} ${LD_FIRST_LIBS} ${LIB_SPECS_NOSTUB} ${ZLIB_FLAG} \

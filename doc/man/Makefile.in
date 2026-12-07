@@ -34,6 +34,12 @@ MANFILES = \
 
 install: ${MANFILES}
 
+# Inverse of "install": the man1/man5 pages; the (now empty) directories are
+# removed by the top-level "make uninstall".
+uninstall:
+	@echo --- removing manual pages from $(DESTDIR)${INSTALL_MANDIR}
+	${RM} ${MANFILES}
+
 $(DESTDIR)${INSTALL_MANDIR}:
 	${SCRIPTS}/mkdirs $(DESTDIR)${INSTALL_MANDIR}
 

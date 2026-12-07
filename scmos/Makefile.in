@@ -63,6 +63,12 @@ install: all
 		f=$$i; test -f $$f || f=$(srcdir)/$$i; \
 		${CP} $$f $(DESTDIR)${INSTALL_SYSDIR}; done
 
+# Inverse of "install" / "install-tcl": the technology, colormap and display-style
+# files copied into the system dir.
+uninstall:
+	@echo --- removing scmos technology files from $(DESTDIR)${INSTALL_SYSDIR}
+	${RM} $(addprefix $(DESTDIR)${INSTALL_SYSDIR}/,${FILES} ${TECHFILES})
+
 scmos.tech: $(OBJS)
 	$(MSED) $(srcdir)/scmos.tech.in > $@.out
 	$(SC_PP) -DV5 -DSTANDARD $@.out > scmos.tech
